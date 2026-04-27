@@ -1,0 +1,28 @@
+{
+  "canvas_size": {
+    "width": 941,
+    "height": 1672
+  },
+  "assets": {
+    "bg_base.png": "完整静态背景底图",
+    "bg_base_clean.png": "当前版本为完整底图副本；如果前景视差幅度较大，建议后续做精修 inpainting 底图",
+    "layer_cypress.png": "柏树透明 PNG，裁切版本",
+    "layer_cypress_positioned.png": "柏树透明 PNG，全画布定位版本，可直接叠加",
+    "layer_moon.png": "月亮透明 PNG，裁切版本，用于呼吸/光晕动画",
+    "layer_moon_fullres.png": "月亮透明 PNG，高分辨率裁切版本",
+    "layer_moon_positioned.png": "月亮透明 PNG，全画布定位版本",
+    "layer_big_stars_sheet.png": "大星星透明 PNG 图集",
+    "mask_sky.png": "天空 Metal flow mask，白色区域生效",
+    "mask_water.png": "水面 ripple mask，白色区域生效",
+    "mask_landscape.png": "远山/村庄区域 mask，可用于边界保护或轻视差",
+    "noise_flow_01.png": "Metal flow 噪声纹理 1",
+    "noise_flow_02.png": "Metal flow 噪声纹理 2",
+    "preview_composite_with_cypress.png": "叠加柏树后的预览",
+    "asset_contact_sheet.png": "素材总览预览图"
+  },
+  "notes": [
+    "透明资产由当前生成结果自动抠图得到，边缘已做轻微羽化。",
+    "mask 是为 Metal 局部扰动准备的工程 mask，不是最终视觉图层。",
+    "柏树如需超过 4~6px 的视差位移，建议再精修一张真正的 bg_base_clean。"
+  ]
+}
