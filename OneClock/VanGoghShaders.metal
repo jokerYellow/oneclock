@@ -18,8 +18,10 @@ struct FlowUniforms {
     float frequency;
     float amplitude;
     float twirlStrength;
+    float vortexTightness;
+    float vortexPull;
     float aspectRatio;
-    float2 padding;
+    float padding;
 };
 
 vertex VertexOut fullscreenVertex(uint vertexID [[vertex_id]]) {
@@ -41,7 +43,15 @@ vertex VertexOut fullscreenVertex(uint vertexID [[vertex_id]]) {
     return out;
 }
 
-float2 rotateSkyUV(float2 uv, float4 twirl, float time, float strength, float aspectRatio) {
+float2 rotateSkyUV(
+    float2 uv,
+    float4 twirl,
+    float time,
+    float strength,
+    float aspectRatio,
+    float vortexTightness,
+    float vortexPull
+) {
     if (twirl.z <= 0.0 || twirl.w == 0.0 || strength <= 0.0) {
         return uv;
     }
@@ -50,8 +60,14 @@ float2 rotateSkyUV(float2 uv, float4 twirl, float time, float strength, float as
     float2 delta = uv - center;
     float2 correctedDelta = float2(delta.x * aspectRatio, delta.y);
     float distanceFromCenter = length(correctedDelta);
-    float falloff = 1.0 - smoothstep(twirl.z * 0.18, twirl.z, distanceFromCenter);
-    float angle = time * twirl.w * falloff * strength;
+    float normalizedDistance = clamp(distanceFromCenter / twirl.z, 0.0, 1.0);
+    float falloff = pow(1.0 - normalizedDistance, 2.0);
+    float angularVelocity = time * twirl.w * falloff * strength;
+
+    // "真实"漩涡会让角速度与半径产生耦合，半径越小越有被卷入螺旋的感觉。
+    float spiralTerm = log2(1.0 + normalizedDistance * vortexTightness);
+    float angle = angularVelocity + spiralTerm * (twirl.w > 0.0 ? 1.0 : -1.0) * strength;
+
     float sine = sin(angle);
     float cosine = cos(angle);
     float2 rotated = float2(
@@ -59,14 +75,17 @@ float2 rotateSkyUV(float2 uv, float4 twirl, float time, float strength, float as
         correctedDelta.x * sine + correctedDelta.y * cosine
     );
 
-    return center + float2(rotated.x / aspectRatio, rotated.y);
+    float2 rotatedUV = center + float2(rotated.x / aspectRatio, rotated.y);
+    float2 toCenter = center - rotatedUV;
+    float inwardStrength = vortexPull * falloff * strength;
+    return rotatedUV + toCenter * inwardStrength;
 }
 
 float2 applySkyTwirl(float2 uv, float mask, constant FlowUniforms &uniforms) {
     float maskedStrength = uniforms.twirlStrength * smoothstep(0.25, 0.85, mask);
-    uv = rotateSkyUV(uv, uniforms.twirl0, uniforms.time, maskedStrength, uniforms.aspectRatio);
-    uv = rotateSkyUV(uv, uniforms.twirl1, uniforms.time, maskedStrength, uniforms.aspectRatio);
-    uv = rotateSkyUV(uv, uniforms.twirl2, uniforms.time, maskedStrength, uniforms.aspectRatio);
+    uv = rotateSkyUV(uv, uniforms.twirl0, uniforms.time, maskedStrength, uniforms.aspectRatio, uniforms.vortexTightness, uniforms.vortexPull);
+    uv = rotateSkyUV(uv, uniforms.twirl1, uniforms.time, maskedStrength, uniforms.aspectRatio, uniforms.vortexTightness, uniforms.vortexPull);
+    uv = rotateSkyUV(uv, uniforms.twirl2, uniforms.time, maskedStrength, uniforms.aspectRatio, uniforms.vortexTightness, uniforms.vortexPull);
     return uv;
 }
 

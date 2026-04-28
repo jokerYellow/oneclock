@@ -35,6 +35,8 @@ final class MetalDistortionView: MTKView {
         var twirl1: SIMD4<Float> = .zero
         var twirl2: SIMD4<Float> = .zero
         var twirlStrength: Float = 0
+        var vortexTightness: Float = 1.8
+        var vortexPull: Float = 0.035
 
         var twirls: [SIMD4<Float>] {
             [twirl0, twirl1, twirl2]
@@ -50,7 +52,9 @@ final class MetalDistortionView: MTKView {
             twirl0: Self.twirl(pixelX: 310, pixelY: 520, radius: 210, period: 70, direction: 1),
             twirl1: Self.twirl(pixelX: 555, pixelY: 575, radius: 170, period: 80, direction: -1),
             twirl2: Self.twirl(pixelX: 730, pixelY: 245, radius: 155, period: 55, direction: 1),
-            twirlStrength: 1
+            twirlStrength: 1,
+            vortexTightness: 2.15,
+            vortexPull: 0.045
         )
 
         static let water = Parameters(
@@ -82,7 +86,9 @@ final class MetalDistortionView: MTKView {
                 twirl0: twirl0,
                 twirl1: twirl1,
                 twirl2: twirl2,
-                twirlStrength: twirlStrength * 0.65
+                twirlStrength: twirlStrength * 0.65,
+                vortexTightness: vortexTightness,
+                vortexPull: vortexPull * 0.75
             )
         }
     }
@@ -99,8 +105,10 @@ final class MetalDistortionView: MTKView {
         var frequency: Float
         var amplitude: Float
         var twirlStrength: Float
+        var vortexTightness: Float
+        var vortexPull: Float
         var aspectRatio: Float
-        var padding: SIMD2<Float> = .zero
+        var padding: Float = 0
     }
 
     private let commandQueue: MTLCommandQueue
@@ -194,6 +202,8 @@ extension MetalDistortionView: MTKViewDelegate {
             frequency: parameters.frequency,
             amplitude: parameters.amplitude,
             twirlStrength: parameters.twirlStrength,
+            vortexTightness: parameters.vortexTightness,
+            vortexPull: parameters.vortexPull,
             aspectRatio: 941 / 1672
         )
 
